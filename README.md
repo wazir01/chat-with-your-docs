@@ -1,13 +1,33 @@
 # 📄 Chat With Your Docs — Local RAG Assistant
 
-Upload your PDFs / notes and ask questions about them. Answers are grounded in
-**your** documents and cite their sources. Everything runs **100% locally** —
-no API keys, no cloud, no cost — using [Ollama](https://ollama.com) for the LLM
-and embeddings and [ChromaDB](https://www.trychroma.com) as the vector store.
+> Ask questions about your own documents and get answers **grounded in your files, with citations** — running 100% locally, no API keys, no cloud, no cost.
 
-This is Project #1 of 4 in the LLM / RAG learning track.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-local%20LLM-000000?logo=ollama&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-vector%20store-FF6B6B)
+![Status](https://img.shields.io/badge/status-complete-success)
 
-## How it works (the RAG loop)
+A full **Retrieval-Augmented Generation (RAG)** pipeline: upload documents, and the
+assistant retrieves the most relevant passages and uses them as context so the LLM
+answers from *your* content — and says "I don't know" when the answer isn't there.
+Everything runs on your machine via [Ollama](https://ollama.com) (LLM + embeddings)
+and [ChromaDB](https://www.trychroma.com) (vector store).
+
+## 🖼️ Demo
+
+> 📸 *Add a screenshot or GIF of the chat UI here (e.g. `docs/demo.png`) to show it in action.*
+
+## ✨ Features
+
+- **Grounded answers with citations** — every response points back to the source passage.
+- **Supports 44 file types** — PDF, DOCX, PPTX, HTML/XML, Markdown, code and plain text.
+- **Streaming responses** — answer tokens stream live to the browser over NDJSON.
+- **Honest refusals** — if the answer isn't in your documents, it declines instead of hallucinating.
+- **Custom web UI** — a hand-built HTML/CSS/JS frontend on a FastAPI backend (not a framework template).
+- **100% local & private** — your documents never leave your machine.
+
+## 🧠 How it works (the RAG loop)
 
 ```
           ┌─────────┐   ┌──────────┐   ┌─────────────┐
@@ -17,112 +37,68 @@ This is Project #1 of 4 in the LLM / RAG learning track.
  question ──▶ embed ──▶ similarity search ────┘
                  │
                  ▼
-     top-k relevant chunks  ──▶  LLM (with the chunks as context)  ──▶  answer + citations
+     top-k relevant chunks ──▶ LLM (chunks as context) ──▶ answer + citations
 ```
 
-## Prerequisites
+## 🛠️ Tech stack
 
-### 1. Python 3.10+
-Python is **not currently installed** on this machine. Install it first:
+**Python** · **FastAPI** · **Ollama** (`llama3.2`, `nomic-embed-text`) · **ChromaDB** · vanilla **HTML/CSS/JS**
 
-- Download from <https://www.python.org/downloads/> and run the installer.
-- **Important:** on the first screen, tick **"Add python.exe to PATH"**.
-- Verify in a new terminal: `python --version`
+## 🚀 Quick start
 
-### 2. Ollama (the local LLM runtime)
-- Download and install from <https://ollama.com/download>.
-- After installing, pull the two models this app uses:
+**Prerequisites:** [Python 3.10+](https://www.python.org/downloads/) and [Ollama](https://ollama.com/download).
 
-```powershell
-ollama pull llama3.2          # chat model (~2 GB)
-ollama pull nomic-embed-text  # embedding model (~275 MB)
-```
+```bash
+# 1. pull the models (once)
+ollama pull llama3.2          # chat model  (~2 GB)
+ollama pull nomic-embed-text  # embeddings  (~275 MB)
 
-Ollama runs a background server at `http://localhost:11434` automatically.
-
-> Low on RAM/disk? Use a smaller chat model: `ollama pull llama3.2:1b`,
-> then set `CHAT_MODEL=llama3.2:1b` (copy `.env.example` to `.env`).
-
-## Setup
-
-From this folder (`01-chat-with-your-docs`):
-
-```powershell
+# 2. install
+git clone https://github.com/wazir01/chat-with-your-docs.git
+cd chat-with-your-docs
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1      # Windows PowerShell
+.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
+
+# 3. run
+python -m uvicorn api:app --port 8000
 ```
 
-> If activation is blocked by execution policy, run once:
-> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+Then open **http://localhost:8000** (or just double-click **`run.bat`** on Windows).
 
-## Run
+**Try it:** upload a document (or use the included `data/sample.md`), click **Ingest**, then ask:
+*"How many vacation days do full-time employees get?"* — and *"What's the capital of France?"*,
+which it should refuse because it isn't in the docs.
 
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn api:app --port 8000
-```
-
-Then open **<http://localhost:8000>** in your browser. Or just double-click
-**`run.bat`**, which starts the server and opens the page for you.
-
-> **Two front ends:** the primary UI is a **custom HTML/CSS/JS app** served by a
-> **FastAPI** backend (`api.py` + `web/`). An older **Streamlit** version
-> (`app.py`) is kept for reference — run it with `python -m streamlit run app.py`.
->
-> **Why `.\.venv\Scripts\python.exe` and not `python`?** On this machine bare
-> `python` hits a Microsoft Store stub and console-script `.exe` shims are blocked
-> by Smart App Control. Going through the venv's `python.exe` avoids both.
-
-1. In the sidebar, upload a PDF/TXT/MD file (or use the included `data/sample.md`).
-2. Click **Ingest uploaded files**.
-3. Ask a question in the chat box.
-
-### Try it with the sample
-The repo ships a fake company handbook at `data/sample.md`. Ingest it from the
-command line and start asking:
-
-```powershell
-python ingest.py                 # indexes everything in ./data
-python -m streamlit run app.py
-```
-
-Then ask things like:
-- *"How many vacation days do full-time employees get?"*
-- *"What's the rule for expenses over $100?"*
-- *"Can I work remotely full time?"*
-- *"What's the capital of France?"*  → it should refuse (not in the docs).
-
-## Project layout
+## 📁 Project structure
 
 | File | What it does |
 |------|--------------|
-| `rag.py` | Core RAG engine: chunk, embed, store, retrieve, generate |
-| `api.py` | **FastAPI backend** — REST + streaming chat, serves the frontend |
-| `web/` | **Custom frontend** — `index.html`, `style.css`, `app.js` |
-| `app.py` | Older Streamlit UI (optional/reference) |
-| `ingest.py` | CLI to bulk-ingest files from `./data` |
-| `data/` | Your source documents live here |
-| `chroma_db/` | The local vector database (auto-created, git-ignored) |
+| `rag.py` | Core RAG engine — chunk, embed, store, retrieve, generate |
+| `api.py` | FastAPI backend — REST + streaming chat, serves the frontend |
+| `web/` | Custom frontend (`index.html`, `style.css`, `app.js`) |
+| `ingest.py` | CLI to bulk-ingest everything in `./data` |
+| `data/` | Sample / source documents |
+| `app.py` | Older Streamlit UI, kept for reference |
 
-### Architecture
-```
-Browser (web/)  ──HTTP/JSON──▶  FastAPI (api.py)  ──▶  RAGEngine (rag.py)  ──▶  Ollama + ChromaDB
-     ▲                                                                              │
-     └──────────────  streamed answer tokens (NDJSON)  ◀───────────────────────────┘
-```
+## 📚 Concepts demonstrated
 
-## Ideas to extend it (great for your resume)
-- **Hybrid search** — combine keyword (BM25) + vector search for better recall.
-- **Reranking** — re-score retrieved chunks with a cross-encoder before answering.
-- **Evaluation** — add a small test set and measure answer faithfulness/relevance.
-  *(This is exactly what Project #4 builds on top of this one.)*
-- **Smarter chunking** — split on headings/sentences instead of fixed characters.
-- **Show confidence** — surface the similarity distance so users gauge trust.
+Document chunking · text embeddings · vector similarity search · prompt grounding &
+citation · hallucination guarding · streaming LLM output · FastAPI backend design.
 
-## Troubleshooting
-- **`httpx.ConnectError` / connection refused** → Ollama isn't running. Open the
-  Ollama app, or run `ollama serve`, and confirm `ollama list` shows your models.
-- **First question is slow** → the model loads into memory on first use; later
-  questions are faster.
-- **"I don't know based on the provided documents."** → the answer wasn't found
-  in your indexed text. Add more documents or raise `k` in the sidebar.
+## 🔮 Roadmap
+
+- Hybrid search (BM25 + vector) and cross-encoder reranking → *see Project #4 below*
+- Heading/sentence-aware chunking
+- Surface retrieval confidence scores in the UI
+
+## 🧩 Part of a 4-project local-LLM series
+
+| # | Project | Focus |
+|---|---------|-------|
+| **1** | **Chat With Your Docs** (this repo) | **RAG over your documents** |
+| 2 | [Multi-Tool AI Agent](https://github.com/wazir01/multi-tool-ai-agent) | Tool-calling agent |
+| 3 | [AI Code Reviewer](https://github.com/wazir01/ai-code-reviewer) | Structured LLM output |
+| 4 | [Evaluated RAG Pipeline](https://github.com/wazir01/evaluated-rag-pipeline) | RAG evaluation |
+
+All four run **100% locally** via Ollama — no API keys, no cloud.

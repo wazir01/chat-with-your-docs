@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat With Your Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ───────────── Sidebar ───────────── -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">📄</div>
+        <div>
+          <div class="brand-name">Chat With Your Docs</div>
+          <div class="brand-sub">Local RAG · Ollama</div>
+        </div>
+      </div>
+
+      <div class="status-pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Connecting…</span>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val" id="statDocs">0</div><div class="stat-lbl">Documents</div></div>
+        <div class="stat"><div class="stat-val" id="statChunks">0</div><div class="stat-lbl">Chunks</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span>Documents</span>
+          <button class="btn-ghost sm" id="ingestSamplesBtn" title="Ingest files sitting in ./data" hidden>Load samples</button>
+        </div>
+
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" multiple hidden />
+          <div class="dz-icon">⬆</div>
+          <div class="dz-text"><b>Drop files</b> or click to browse</div>
+          <div class="dz-sub" id="dzTypes">PDF, DOCX, PPTX, HTML, CSV, code…</div>
+        </label>
+
+        <div class="doc-list" id="docList"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><span>Settings</span></div>
+        <label class="field-lbl">Chat model</label>
+        <div class="select-wrap">
+          <select id="modelSelect"></select>
+        </div>
+        <div class="hint">⚡ <code>1b</code> fastest · 🎯 <code>3b</code> more accurate</div>
+
+        <label class="field-lbl">Chunks to retrieve · <span id="kValue">3</span></label>
+        <input type="range" id="kSlider" min="1" max="10" value="3" />
+      </div>
+
+      <button class="btn-danger" id="clearBtn">Clear entire index</button>
+    </aside>
+
+    <!-- ───────────── Main ───────────── -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Ask your documents</h1>
+          <p id="topSub">Answers are grounded in your files, with citations.</p>
+        </div>
+        <div class="model-chip" id="modelChip">llama3.2</div>
+      </header>
+
+      <div class="chat" id="chat">
+        <!-- empty state -->
+        <div class="empty" id="emptyState">
+          <div class="empty-mark">💬</div>
+          <h2>Start a conversation</h2>
+          <p>Ask a question about your indexed documents.</p>
+          <div class="chips" id="exampleChips">
+            <button class="chip">How many vacation days do employees get?</button>
+            <button class="chip">Do I need approval for a $250 expense?</button>
+            <button class="chip">What's the warranty on the Acme R1?</button>
+            <button class="chip">How do I connect to the VPN?</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-inner">
+          <textarea id="input" rows="1" placeholder="Ask a question about your documents…"></textarea>
+          <button id="sendBtn" class="send" title="Send (Enter)">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3.4 20.4l17.45-8.3a.5.5 0 000-.9L3.4 2.9a.5.5 0 00-.7.56l1.9 6.64c.07.25.28.43.54.45l9.36.78-9.36.78a.66.66 0 00-.54.45l-1.9 6.63a.5.5 0 00.7.56z"/></svg>
+          </button>
+        </div>
+        <div class="composer-foot">Local · private · nothing leaves your machine</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
